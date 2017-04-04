@@ -1,3 +1,7 @@
+* [JSON](#JSON)
+* [Multipart Form-Data](#Multipart Form-Data)
+* [URL Encoded](#URL Encoded)
+
 # JSON
 
 JSON support for Retrolux is provided by the [ReflectionJSONSerializer](ReflectionJSONSerializer) class.
@@ -107,7 +111,7 @@ deleteUser().enqueue { response in
 }
 ```
 
-# Multipart
+# Multipart Form-Data
 
 Multipart support is provided via the [MultipartFormDataSerializer](MultipartFormDataSerializer) class.
 
