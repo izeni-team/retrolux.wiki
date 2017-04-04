@@ -222,8 +222,6 @@ login((Field("bobby"), Field("abc123")).enqueue { response in
 
 Support for queries is provided by the [Query](../blob/master/Retrolux/Query.swift) class.
 
----
-
 ```swift
 let find = builder.makeRequest(
     method: .get,
