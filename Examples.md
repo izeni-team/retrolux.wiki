@@ -277,3 +277,30 @@ class SwiftyJSONSerializer: InboundSerializer, OutboundSerializer {
     }
 }
 ```
+
+And once you've created the serializer, you can send/receive using SwiftyJSON:
+
+```swift
+let builder = RetroluxBuilder(baseURL: URL(string: "https://my.api.com/")!)
+
+// This is how you tell Retrolux to use your serializer.
+builder.serializers.append(SwiftyJSONSerializer())
+
+let login = builder.makeRequest(
+    method: .post,
+    endpoint: "login/",
+    args: JSON([:]),
+    response: JSON.self
+)
+
+login(JSON(["username": "bobby", "password": "abc123"])).enqueue { response in
+    switch response.interpreted {
+    case .success(let json):
+        let id = json["id"].stringValue
+        let token = json["token"].stringValue
+        print("Got id \(id) and token \(token)")
+    case .failure(let error):
+        print("Request failed: \(error)")
+    }
+}
+```
