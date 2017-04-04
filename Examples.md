@@ -1,26 +1,8 @@
-* [Queries](#queries)
 * [JSON](#json)
 * [Multipart Form-Data](#multipart-form-data)
 * [URL Encoded](#url-encoded)
+* [Queries](#queries)
 * [Custom Serializers](#custom-serializers)
-
-# Queries
-
-Support for queries is provided by the [Query](../blob/master/Retrolux/Query.swift) class.
-
----
-
-```swift
-let find = builder.makeRequest(
-    method: .get,
-    endpoint: "users/",
-    args: (Query("distance"), Query("age_gt")),
-    response: [User].self
-)
-find((Query("50"), Query("20")).enqueue { response in
-    ...
-}
-```
 
 # JSON
 
@@ -235,6 +217,24 @@ login((Field("bobby"), Field("abc123")).enqueue { response in
 ```
 
 ---
+
+# Queries
+
+Support for queries is provided by the [Query](../blob/master/Retrolux/Query.swift) class.
+
+---
+
+```swift
+let find = builder.makeRequest(
+    method: .get,
+    endpoint: "users/",
+    args: (Query("distance"), Query("age_gt")),
+    response: [User].self
+)
+find((Query("50"), Query("20")).enqueue { response in
+    ...
+}
+```
 
 # Custom Serializers
 
