@@ -1,6 +1,6 @@
-* [JSON](#JSON)
-* [Multipart Form-Data](#Multipart-Form-Data)
-* [URL Encoded](#URL-Encoded)
+* [JSON](#json)
+* [Multipart Form-Data](#multipart-form-data)
+* [URL Encoded](#url-encoded)
 
 # JSON
 
