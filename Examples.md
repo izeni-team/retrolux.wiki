@@ -6,7 +6,7 @@ For more information on reflection, refer to [Reflectable](Reflectable).
 
 ---
 
-A basic GET example may look like:
+To get a list of items:
 
 ```swift
 class Person: Reflection {
@@ -32,7 +32,7 @@ getUsers().enqueue { response in
 
 ---
 
-A basic POST example may look like:
+To post an item:
 
 ```swift
 class Person: Reflection {
@@ -56,6 +56,54 @@ createUser(newUser).enqueue { response in
     if let echo = response.body {
         print("Response: \(echo)")
     }
+}
+```
+
+---
+
+To patch an item:
+
+```swift
+class Person: Reflection {
+    var id = ""
+    var name = ""
+    var age = 0
+}
+
+let builder = RetroluxBuilder(baseURL: URL(string: "https://my.api.com/")!)
+let patchUser = builder.makeRequest(
+    method: .patch,
+    endpoint: "users/{id}/",
+    args: (Person(), Path("id")),
+    response: Person.self
+)
+
+let existingUser = getExistingUserFromSomewhere()
+existingUser.name = "Bob"
+existingUser.age = 3
+patchUser((newUser, Path(existingUser.id)).enqueue { response in
+    print("User updated successfully? \(response.isSuccessful)")
+    if let echo = response.body {
+        print("Response: \(echo)")
+    }
+}
+```
+
+---
+
+To delete an item:
+
+```swift
+let builder = RetroluxBuilder(baseURL: URL(string: "https://my.api.com/")!)
+let deleteUser = builder.makeRequest(
+    method: .delete,
+    endpoint: "users/{id}/",
+    args: Path("id"),
+    response: Void.self
+)
+
+deleteUser().enqueue { response in
+    print("User was deleted? \(response.isSuccessful)")
 }
 ```
 
