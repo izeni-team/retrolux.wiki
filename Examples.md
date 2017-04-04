@@ -2,7 +2,7 @@
 * [JSON](#json)
 * [Multipart Form-Data](#multipart-form-data)
 * [URL Encoded](#url-encoded)
-* [Custom Serializer](#custom-serializer)
+* [Custom Serializers](#custom-serializers)
 
 # Queries
 
@@ -236,7 +236,7 @@ login((Field("bobby"), Field("abc123")).enqueue { response in
 
 ---
 
-# Custom Serializer
+# Custom Serializers
 
 Most functionality of Retrolux is in the form of a plugin. Since all the other built-in serializers are merely plugins, it is easy to add new serializers. For example, let's say you want to send/receive JSON using [SwiftyJSON](https://github.com/SwiftyJSON/SwiftyJSON):
 
