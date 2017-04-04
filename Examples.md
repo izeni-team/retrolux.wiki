@@ -6,7 +6,7 @@
 
 # Queries
 
-Support for queries is provided by the [Query](../../blob/master/Retrolux/Query.swift) class.
+Support for queries is provided by the [Query](../blob/master/Retrolux/Query.swift) class.
 
 ---
 
