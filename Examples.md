@@ -1,6 +1,6 @@
 # JSON
 
-JSON support for Retrolux is provided by the [ReflectionJSONSerializer](ReflectionJSONSerializer) serializer.
+JSON support for Retrolux is provided by the [ReflectionJSONSerializer](ReflectionJSONSerializer) class.
 
 For more information on reflection, refer to [Reflectable](Reflectable).
 
@@ -52,7 +52,7 @@ let newUser = Person()
 newUser.name = "Bob"
 newUser.age = 3
 createUser(newUser).enqueue { response in
-    print("User updated successfully? \(response.isSuccessful)")
+    print("User created successfully? \(response.isSuccessful)")
     if let echo = response.body {
         print("Response: \(echo)")
     }
@@ -109,4 +109,103 @@ deleteUser().enqueue { response in
 
 # Multipart
 
+Multipart support is provided via the [MultipartFormDataSerializer](MultipartFormDataSerializer) class.
+
+Multipart data can be sent by sending either [Field](Field) or [Part](Part) objects to the builder.
+
+---
+
+Simple sign-in:
+
+```swift
+class LoginResponse: Reflection {
+    var token = ""
+    var user_id = ""
+}
+
+let builder = RetroluxBuilder(baseURL: "https://my.api.com/")!)
+let login = builder.makeRequest(
+    method: .post,
+    endpoint: "login/",
+    args: (Field("username"), Field("password")),
+    response: LoginResponse.self
+)
+login((Field("bobby"), Field("abc123")).enqueue { response in
+    switch response.interpreted {
+    case .success(let login):
+        print("Login successful! Token: \(login.token), user: \(login.user_id)")
+    case .failure(let error):
+        print("Failed to login: \(error)")
+    }
+}
+```
+
+---
+
+Image upload:
+
+```swift
+class User: Reflection {
+    var id = ""
+    var name = ""
+    var image_url: URL?
+}
+
+let builder = RetroluxBuilder(baseURL: "https://my.api.com/")!)
+let uploadImage = builder.makeRequest(
+    method: .post,
+    endpoint: "media_upload/{user_id}/",
+    args: (Path("user_id"), Part(name: "image", filename: "image.png", mimeType: "image/png")),
+    response: User.self
+)
+
+let image: UIImage = getImageFromCamera()
+let imageData = UIImagePNGRepresentation(image)!
+uploadImage((Path(someUser.id), Part(imageData)).enqueue { response in
+    print("image URL is: \(response.body?.image_url)")
+}
+```
+
 # URL Encoded
+
+URL encoded bodies are provided by the [URLEncodedSerializer](URLEncodedSerializer) class.
+
+Both [URLEncodedSerializer](URLEncodedSerializer) and [MultipartFormDataSerializer](MultipartFormDataSerializer) use [Field](Field) objects. By default, the multipart serializer will have higher priority. Thus, in order to use URL encoding, you need to manually specify the serializer that you would prefer by adding `type: .urlEncoded` to the `makeRequest` function, like below:
+
+```swift
+let login = builder.makeRequest(
+    type: .urlEncoded, // This is required else the request will be sent as multipart form-data instead!
+    method: .post,
+    endpoint: "login/",
+    args: (Field("username"), Field("password")),
+    response: LoginResponse.self
+)
+```
+
+---
+
+Basic login example:
+
+```swift
+class LoginResponse: Reflection {
+    var id = ""
+    var token = ""
+}
+
+let builder = RetroluxBuilder(baseURL: "https://my.api.com/")!)
+let login = builder.makeRequest(
+    type: .urlEncoded,
+    method: .post,
+    endpoint: "login",
+    args: (Field("username"), Field("password")),
+    response: LoginResponse.self
+)
+login((Field("bobby"), Field("abc123")).enqueue { response in
+    switch response.interpreted {
+    case .success(let login):
+        print("id: \(login.id), token: \(login.token)")
+    case .failure(let error):
+        print("Login failed: \(error)")
+    }
+}
+```
