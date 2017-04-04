@@ -1,6 +1,26 @@
+* [Queries](#queries)
 * [JSON](#json)
 * [Multipart Form-Data](#multipart-form-data)
 * [URL Encoded](#url-encoded)
+* [Custom Serializer](#custom-serializer)
+
+# Queries
+
+Support for queries is provided by the [Query](Query) class.
+
+---
+
+```swift
+let find = builder.makeRequest(
+    method: .get,
+    endpoint: "users/",
+    args: (Query("distance"), Query("age_gt")),
+    response: [User].self
+)
+find((Query("50"), Query("20")).enqueue { response in
+    ...
+}
+```
 
 # JSON
 
@@ -22,7 +42,7 @@ let builder = RetroluxBuilder(baseURL: URL(string: "https://my.api.com/")!)
 let getUsers = builder.makeRequest(
     method: .get,
     endpoint: "users/",
-    args: Void, // Or ()
+    args: Void, // Or (), because Void == ()
     response: [Person].self
 )
 getUsers().enqueue { response in
@@ -210,6 +230,50 @@ login((Field("bobby"), Field("abc123")).enqueue { response in
         print("id: \(login.id), token: \(login.token)")
     case .failure(let error):
         print("Login failed: \(error)")
+    }
+}
+```
+
+---
+
+# Custom Serializer
+
+Most functionality of Retrolux is in the form of a plugin. Since all the other built-in serializers are merely plugins, it is easy to add new serializers. For example, let's say you want to send/receive JSON using [SwiftyJSON](https://github.com/SwiftyJSON/SwiftyJSON):
+
+```
+import Foundation
+import SwiftyJSON
+import Retrolux
+
+enum SwiftyJSONSerializerError: Error {
+    case invalidJSON
+}
+
+class SwiftyJSONSerializer: InboundSerializer, OutboundSerializer {
+    func supports(inboundType: Any.Type) -> Bool {
+        return inboundType is JSON.Type
+    }
+    
+    func supports(outboundType: Any.Type) -> Bool {
+        return outboundType is JSON.Type
+    }
+    
+    func validate(outbound: [BuilderArg]) -> Bool {
+        return outbound.count == 1 && outbound.first!.type is JSON.Type
+    }
+    
+    func apply(arguments: [BuilderArg], to request: inout URLRequest) throws {
+        let json = arguments.first!.starting as! JSON
+        request.httpBody = try json.rawData()
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    }
+    
+    func makeValue<T>(from clientResponse: ClientResponse, type: T.Type) throws -> T {
+        let result = JSON(data: clientResponse.data ?? Data())
+        if result.object is NSNull {
+            throw SwiftyJSONSerializerError.invalidJSON
+        }
+        return result as! T
     }
 }
 ```
