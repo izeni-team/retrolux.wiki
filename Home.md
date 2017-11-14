@@ -1,4 +1,4 @@
-Welcome to the Retrolux wiki!
+Welcome to the Retrolux wiki! (Update 2017-11-14: Retrolux < 1.0 will not be fully documented.)
 
 [Examples](Examples)
 
